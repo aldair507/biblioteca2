@@ -1,246 +1,66 @@
 import React, { useState, useEffect } from "react";
 import { Book, User, Calendar, AlertCircle, Users, Crown, GraduationCap, BookOpen, Clock, Loader } from "lucide-react";
+import { getBooks, getRequests, getRoles, getUsers } from "./api/api";
 
 // =====================================================
-// SERVICIOS - Fácil integración con backend
+// SERVICIOS - Usando tu API existente
 // =====================================================
 
-// Configuración de roles (esto vendría del backend)
-const ROLE_CONFIG = {
-  decano: { 
-    name: "Decano", 
-    priority: 1, 
-    maxLoans: 15, 
-    loanPeriod: 60,
-    color: "bg-purple-100 text-purple-800 border-purple-300",
-    icon: Crown
-  },
-  secretario: { 
-    name: "Secretario", 
-    priority: 2, 
-    maxLoans: 10, 
-    loanPeriod: 45,
-    color: "bg-blue-100 text-blue-800 border-blue-300",
-    icon: User
-  },
-  docente: { 
-    name: "Docente", 
-    priority: 3, 
-    maxLoans: 8, 
-    loanPeriod: 30,
-    color: "bg-green-100 text-green-800 border-green-300",
-    icon: GraduationCap
-  },
-  estudiante: { 
-    name: "Estudiante", 
-    priority: 4, 
-    maxLoans: 3, 
-    loanPeriod: 15,
-    color: "bg-yellow-100 text-yellow-800 border-yellow-300",
-    icon: BookOpen
-  }
-};
-
-// Simulación de APIs - Reemplazar con llamadas HTTP reales
 class LibraryAPI {
-  
-  // GET /api/books
   static async getBooks() {
-    // Simular delay de red
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    return [
-      { 
-        id: 1, 
-        title: "Clean Code", 
-        author: "Robert C. Martin", 
-        available: 2,
-        total: 3,
-        category: "Programación",
-        isbn: "978-0132350884",
-        createdAt: "2024-01-15T10:00:00Z",
-        updatedAt: "2024-09-21T10:00:00Z"
-      },
-      { 
-        id: 2, 
-        title: "Design Patterns", 
-        author: "Gang of Four", 
-        available: 0,
-        total: 2,
-        category: "Arquitectura de Software",
-        isbn: "978-0201633612",
-        createdAt: "2024-01-16T10:00:00Z",
-        updatedAt: "2024-09-20T15:30:00Z"
-      },
-      { 
-        id: 3, 
-        title: "JavaScript: The Good Parts", 
-        author: "Douglas Crockford", 
-        available: 1,
-        total: 2,
-        category: "Desarrollo Web",
-        isbn: "978-0596517748",
-        createdAt: "2024-01-17T10:00:00Z",
-        updatedAt: "2024-09-21T09:15:00Z"
-      },
-      {
-        id: 4,
-        title: "Introduction to Algorithms",
-        author: "Thomas H. Cormen",
-        available: 3,
-        total: 4,
-        category: "Algoritmos",
-        isbn: "978-0262033848",
-        createdAt: "2024-01-18T10:00:00Z",
-        updatedAt: "2024-09-21T08:45:00Z"
-      }
-    ];
+    return await getBooks();
   }
 
-  // GET /api/users
   static async getUsers() {
-    await new Promise(resolve => setTimeout(resolve, 200));
-    
-    return [
-      { 
-        id: 1, 
-        name: "María García", 
-        email: "maria.garcia@universidad.edu",
-        role: "estudiante",
-        faculty: "Ingeniería",
-        studentId: "EST001",
-        isActive: true,
-        createdAt: "2024-01-10T08:00:00Z"
-      },
-      { 
-        id: 2, 
-        name: "Dr. Juan Pérez", 
-        email: "juan.perez@universidad.edu",
-        role: "decano",
-        faculty: "Ingeniería",
-        employeeId: "DEC001",
-        isActive: true,
-        createdAt: "2023-06-15T08:00:00Z"
-      },
-      { 
-        id: 3, 
-        name: "Ana López", 
-        email: "ana.lopez@universidad.edu",
-        role: "docente",
-        faculty: "Ciencias",
-        employeeId: "DOC001",
-        isActive: true,
-        createdAt: "2023-09-01T08:00:00Z"
-      },
-      { 
-        id: 4, 
-        name: "Carlos Ruiz", 
-        email: "carlos.ruiz@universidad.edu",
-        role: "secretario",
-        faculty: "Administración",
-        employeeId: "SEC001",
-        isActive: true,
-        createdAt: "2023-08-15T08:00:00Z"
-      },
-      { 
-        id: 5, 
-        name: "Pedro González", 
-        email: "pedro.gonzalez@universidad.edu",
-        role: "estudiante",
-        faculty: "Medicina",
-        studentId: "EST002",
-        isActive: true,
-        createdAt: "2024-02-01T08:00:00Z"
-      }
-    ];
+    return await getUsers();
   }
 
-  // GET /api/loans
-  static async getLoans() {
-    await new Promise(resolve => setTimeout(resolve, 200));
-    return []; // Inicialmente vacío
+  static async getRoles() {
+    return await getRoles();
   }
 
-  // GET /api/reservations  
   static async getReservations() {
-    await new Promise(resolve => setTimeout(resolve, 200));
-    return []; // Inicialmente vacío
+    const requests = await getRequests();
+    return requests.filter(req => req.estado === 'pendiente');
   }
 
-  // POST /api/loans
+  static async getLoans() {
+    const requests = await getRequests();
+    return requests.filter(req => req.estado === 'Prestado');
+  }
+
   static async createLoan(loanData) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    // Simular validaciones del backend
-    const response = {
-      success: true,
-      data: {
-        id: Date.now(),
-        ...loanData,
-        status: 'active',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      message: "Préstamo creado exitosamente"
-    };
-
-    return response;
-  }
-
-  // POST /api/reservations
-  static async createReservation(reservationData) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const response = {
-      success: true,
-      data: {
-        id: Date.now(),
-        ...reservationData,
-        status: 'waiting',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      message: "Reserva creada exitosamente"
-    };
-
-    return response;
-  }
-
-  // PUT /api/loans/:id/return
-  static async returnLoan(loanId) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
+    // Aquí debes implementar la llamada a tu API para crear un préstamo
+    console.log("Crear préstamo:", loanData);
     return {
       success: true,
-      data: { loanId, returnedAt: new Date().toISOString() },
-      message: "Libro devuelto exitosamente"
+      data: { id: Date.now(), ...loanData }
     };
   }
 
-  // GET /api/loans/user/:userId
-  static async getUserLoans(userId) {
-    const allLoans = await this.getLoans();
-    return allLoans.filter(loan => loan.userId === userId);
+  static async createReservation(reservationData) {
+    // Aquí debes implementar la llamada a tu API para crear una reserva
+    console.log("Crear reserva:", reservationData);
+    return {
+      success: true,
+      data: { id: Date.now(), ...reservationData }
+    };
   }
 
-  // GET /api/reservations/user/:userId  
-  static async getUserReservations(userId) {
-    const allReservations = await this.getReservations();
-    return allReservations.filter(res => res.userId === userId);
-  }
-
-  // GET /api/reservations/book/:bookId
-  static async getBookReservations(bookId) {
-    const allReservations = await this.getReservations();
-    return allReservations.filter(res => res.bookId === bookId);
+  static async returnLoan(loanId) {
+    // Aquí debes implementar la llamada a tu API para devolver un libro
+    console.log("Devolver préstamo:", loanId);
+    return {
+      success: true,
+      data: { loanId, returnedAt: new Date().toISOString() }
+    };
   }
 }
 
 // =====================================================
-// HOOKS PERSONALIZADOS - Lógica reutilizable
+// HOOKS PERSONALIZADOS
 // =====================================================
 
-// Hook para manejar datos de la API
 const useApiData = (apiCall, dependencies = []) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -263,10 +83,9 @@ const useApiData = (apiCall, dependencies = []) => {
     fetchData();
   }, dependencies);
 
-  return { data, setData, loading, error, refetch: () => fetchData() };
+  return { data, setData, loading, error };
 };
 
-// Hook para notificaciones
 const useNotifications = () => {
   const [notifications, setNotifications] = useState([]);
 
@@ -285,7 +104,7 @@ const useNotifications = () => {
 };
 
 // =====================================================
-// UTILIDADES - Funciones auxiliares
+// UTILIDADES
 // =====================================================
 
 const DateUtils = {
@@ -305,44 +124,74 @@ const DateUtils = {
 };
 
 const ReservationUtils = {
-  // Ordenar reservas por prioridad y fecha
-  sortByPriority: (reservations) => {
+  sortByPriority: (reservations, roles) => {
     return [...reservations].sort((a, b) => {
-      const priorityA = ROLE_CONFIG[a.user.role].priority;
-      const priorityB = ROLE_CONFIG[b.user.role].priority;
+      // Buscar el role_id en el usuario y obtener la prioridad del rol
+      const userA = a.user || a; // Adaptar según tu estructura
+      const userB = b.user || b;
+      
+      const roleA = roles.find(r => r.id === userA.role_id);
+      const roleB = roles.find(r => r.id === userB.role_id);
+      
+      const priorityA = roleA ? roleA.prioridad : 5;
+      const priorityB = roleB ? roleB.prioridad : 5;
       
       if (priorityA !== priorityB) {
         return priorityA - priorityB;
       }
       
-      return new Date(a.createdAt) - new Date(b.createdAt);
+      return new Date(a.created_at) - new Date(b.created_at);
     });
   },
 
-  // Calcular posición de un usuario en la cola
-  getUserPosition: (reservations, userId) => {
-    const sortedReservations = ReservationUtils.sortByPriority(reservations);
-    return sortedReservations.findIndex(r => r.userId === userId) + 1;
+  getUserPosition: (reservations, userId, roles) => {
+    const sortedReservations = ReservationUtils.sortByPriority(reservations, roles);
+    return sortedReservations.findIndex(r => r.user_id === userId) + 1;
   }
 };
 
 // =====================================================
-// COMPONENTE PRINCIPAL
+// COMPONENTE PRINCIPAL CORREGIDO
 // =====================================================
 
 export default function LibrarySystemBackendReady() {
-  // Estados principales
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [ROLE_CONFIG, setROLE_CONFIG] = useState({});
   
   // APIs con hooks personalizados
   const { data: books, setData: setBooks, loading: booksLoading } = useApiData(LibraryAPI.getBooks);
   const { data: users, loading: usersLoading } = useApiData(LibraryAPI.getUsers);
-  const { data: loans, setData: setLoans } = useApiData(LibraryAPI.getLoans);
+  const { data: roles, loading: rolesLoading } = useApiData(LibraryAPI.getRoles);
   const { data: reservations, setData: setReservations } = useApiData(LibraryAPI.getReservations);
+  const { data: loans, setData: setLoans } = useApiData(LibraryAPI.getLoans);
   
-  // Notificaciones
   const { notifications, showNotification } = useNotifications();
+
+  // Configurar ROLE_CONFIG cuando se cargan los roles
+  useEffect(() => {
+    if (roles.length > 0) {
+      const config = {};
+      roles.forEach(role => {
+        config[role.id] = {
+          id: role.id,
+          name: role.rol,
+          priority: role.prioridad,
+          maxLoans: role.prioridad === 1 ? 10 : role.prioridad === 2 ? 8 : role.prioridad === 3 ? 6 : 4,
+          loanPeriod: role.prioridad === 1 ? 30 : role.prioridad === 2 ? 21 : role.prioridad === 3 ? 21 : 14,
+          maxRenewals: role.prioridad === 1 ? 5 : role.prioridad === 2 ? 3 : role.prioridad === 3 ? 3 : 1,
+          color: role.prioridad === 1 ? "bg-purple-100 text-purple-800 border-purple-200" :
+                 role.prioridad === 2 ? "bg-blue-100 text-blue-800 border-blue-200" :
+                 role.prioridad === 3 ? "bg-green-100 text-green-800 border-green-200" :
+                 "bg-yellow-100 text-yellow-800 border-yellow-200",
+          icon: role.prioridad === 1 ? Crown :
+                role.prioridad === 2 ? Users :
+                role.prioridad === 3 ? GraduationCap : User
+        };
+      });
+      setROLE_CONFIG(config);
+    }
+  }, [roles]);
 
   // Establecer usuario por defecto
   useEffect(() => {
@@ -352,34 +201,38 @@ export default function LibrarySystemBackendReady() {
   }, [users, currentUser]);
 
   // =====================================================
-  // LÓGICA DE NEGOCIO
+  // LÓGICA DE NEGOCIO ADAPTADA
   // =====================================================
 
   const validateLoanRequest = async (bookId, userId) => {
     const book = books.find(b => b.id === bookId);
     const user = users.find(u => u.id === userId);
-    const userRole = ROLE_CONFIG[user.role];
-    const userLoans = loans.filter(l => l.userId === userId);
-    const userReservations = reservations.filter(r => r.userId === userId);
-
-    // Validaciones
+    
     if (!book || !user) {
       throw new Error('Libro o usuario no encontrado');
     }
 
-    if (userLoans.some(loan => loan.bookId === bookId)) {
-      throw new Error(`Ya tienes prestado "${book.title}"`);
+    const userRoleConfig = ROLE_CONFIG[user.role_id];
+    if (!userRoleConfig) {
+      throw new Error('Configuración de rol no encontrada');
     }
 
-    if (userLoans.length >= userRole.maxLoans) {
-      throw new Error(`Límite de préstamos alcanzado (${userRole.maxLoans} máximo)`);
+    const userLoans = loans.filter(l => l.user_id === userId);
+    const userReservations = reservations.filter(r => r.user_id === userId);
+
+    if (userLoans.some(loan => loan.book_id === bookId)) {
+      throw new Error(`Ya tienes prestado "${book.titulo}"`);
     }
 
-    if (userReservations.some(res => res.bookId === bookId)) {
-      throw new Error(`Ya tienes una reserva activa para "${book.title}"`);
+    if (userLoans.length >= userRoleConfig.maxLoans) {
+      throw new Error(`Límite de préstamos alcanzado (${userRoleConfig.maxLoans} máximo)`);
     }
 
-    return { book, user, userRole };
+    if (userReservations.some(res => res.book_id === bookId)) {
+      throw new Error(`Ya tienes una reserva activa para "${book.titulo}"`);
+    }
+
+    return { book, user, userRoleConfig };
   };
 
   const handleLoanRequest = async (bookId) => {
@@ -387,65 +240,45 @@ export default function LibrarySystemBackendReady() {
     
     setIsLoading(true);
     try {
-      const { book, user, userRole } = await validateLoanRequest(bookId, currentUser.id);
+      const { book, user, userRoleConfig } = await validateLoanRequest(bookId, currentUser.id);
 
-      if (book.available > 0) {
+      // Calcular disponibilidad
+      const bookLoans = loans.filter(l => l.book_id === bookId);
+      const isAvailable = bookLoans.length === 0;
+
+      if (isAvailable) {
         // Crear préstamo directo
         const loanData = {
-          bookId: book.id,
-          userId: user.id,
-          bookTitle: book.title,
-          bookAuthor: book.author,
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role
-          },
-          loanDate: new Date().toISOString().split('T')[0],
-          dueDate: DateUtils.addDays(new Date(), userRole.loanPeriod),
-          maxRenewals: userRole.maxRenewals || 2,
-          currentRenewals: 0
+          book_id: book.id,
+          user_id: user.id,
+          estado: 'Prestado'
         };
 
         const response = await LibraryAPI.createLoan(loanData);
         
         if (response.success) {
-          // Actualizar estado local
           setLoans(prev => [...prev, response.data]);
-          setBooks(prev => prev.map(b => 
-            b.id === bookId ? { ...b, available: b.available - 1 } : b
-          ));
-          
-          showNotification('success', `✅ Préstamo aprobado: "${book.title}"`);
+          showNotification('success', `✅ Préstamo aprobado: "${book.titulo}"`);
         }
       } else {
         // Crear reserva
         const reservationData = {
-          bookId: book.id,
-          userId: user.id,
-          bookTitle: book.title,
-          bookAuthor: book.author,
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role
-          }
+          book_id: book.id,
+          user_id: user.id,
+          estado: 'pendiente'
         };
 
         const response = await LibraryAPI.createReservation(reservationData);
         
         if (response.success) {
-          // Calcular posición en la cola
-          const bookReservations = reservations.filter(r => r.bookId === bookId);
+          const bookReservations = reservations.filter(r => r.book_id === bookId);
           const newReservations = [...bookReservations, response.data];
-          const position = ReservationUtils.getUserPosition(newReservations, user.id);
+          const position = ReservationUtils.getUserPosition(newReservations, user.id, roles);
           
           setReservations(prev => [...prev, response.data]);
           
           showNotification('info', 
-            `📋 Agregado a reservas en posición #${position} (${userRole.name})`
+            `📋 Agregado a reservas en posición #${position} (${userRoleConfig.name})`
           );
         }
       }
@@ -465,27 +298,22 @@ export default function LibrarySystemBackendReady() {
       const response = await LibraryAPI.returnLoan(loanId);
       
       if (response.success) {
-        // Quitar préstamo
         setLoans(prev => prev.filter(l => l.id !== loanId));
         
         // Buscar siguiente reserva
-        const bookReservations = reservations.filter(r => r.bookId === loan.bookId);
-        const sortedReservations = ReservationUtils.sortByPriority(bookReservations);
+        const bookReservations = reservations.filter(r => r.book_id === loan.book_id);
+        const sortedReservations = ReservationUtils.sortByPriority(bookReservations, roles);
         const nextReservation = sortedReservations[0];
 
         if (nextReservation) {
           // Asignar a siguiente usuario
-          const nextUser = users.find(u => u.id === nextReservation.userId);
-          const nextUserRole = ROLE_CONFIG[nextUser.role];
+          const nextUser = users.find(u => u.id === nextReservation.user_id);
+          const nextUserRoleConfig = ROLE_CONFIG[nextUser.role_id];
           
           const newLoanData = {
-            bookId: loan.bookId,
-            userId: nextUser.id,
-            bookTitle: loan.bookTitle,
-            bookAuthor: loan.bookAuthor,
-            user: nextUser,
-            loanDate: new Date().toISOString().split('T')[0],
-            dueDate: DateUtils.addDays(new Date(), nextUserRole.loanPeriod),
+            book_id: loan.book_id,
+            user_id: nextUser.id,
+            estado: 'Prestado'
           };
 
           const newLoanResponse = await LibraryAPI.createLoan(newLoanData);
@@ -494,14 +322,10 @@ export default function LibrarySystemBackendReady() {
           setReservations(prev => prev.filter(r => r.id !== nextReservation.id));
           
           showNotification('info', 
-            `📢 "${loan.bookTitle}" asignado a ${nextUser.name} (${nextUserRole.name})`
+            `📢 "${loan.bookTitle || books.find(b => b.id === loan.book_id)?.titulo}" asignado a ${nextUser.nombre} (${nextUserRoleConfig.name})`
           );
         } else {
-          // Aumentar stock
-          setBooks(prev => prev.map(b => 
-            b.id === loan.bookId ? { ...b, available: b.available + 1 } : b
-          ));
-          showNotification('success', `📚 "${loan.bookTitle}" devuelto y disponible`);
+          showNotification('success', `📚 Libro devuelto y disponible`);
         }
       }
     } catch (error) {
@@ -512,17 +336,10 @@ export default function LibrarySystemBackendReady() {
   };
 
   // =====================================================
-  // DATOS DERIVADOS
+  // RENDER ADAPTADO
   // =====================================================
 
-  const currentUserLoans = currentUser ? loans.filter(l => l.userId === currentUser.id) : [];
-  const currentUserReservations = currentUser ? reservations.filter(r => r.userId === currentUser.id) : [];
-  
-  // =====================================================
-  // RENDER
-  // =====================================================
-
-  if (usersLoading || booksLoading) {
+  if (usersLoading || booksLoading || rolesLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -532,6 +349,10 @@ export default function LibrarySystemBackendReady() {
       </div>
     );
   }
+
+  // Datos derivados
+  const currentUserLoans = currentUser ? loans.filter(l => l.user_id === currentUser.id) : [];
+  const currentUserReservations = currentUser ? reservations.filter(r => r.user_id === currentUser.id) : [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -543,17 +364,17 @@ export default function LibrarySystemBackendReady() {
               <Book className="h-8 w-8 text-blue-600" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-800">Sistema Bibliotecario</h1>
-                <p className="text-gray-600 text-sm">Preparado para integración con backend</p>
+                <p className="text-gray-600 text-sm">Conectado a MySQL</p>
               </div>
             </div>
             
-            {currentUser && (
+            {currentUser && ROLE_CONFIG[currentUser.role_id] && (
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <p className="font-medium text-gray-800">{currentUser.name}</p>
+                  <p className="font-medium text-gray-800">{currentUser.nombre}</p>
                   <div className="flex items-center gap-2">
-                    <span className={`px-2 py-1 text-xs rounded-full border ${ROLE_CONFIG[currentUser.role].color}`}>
-                      {ROLE_CONFIG[currentUser.role].name}
+                    <span className={`px-2 py-1 text-xs rounded-full border ${ROLE_CONFIG[currentUser.role_id].color}`}>
+                      {ROLE_CONFIG[currentUser.role_id].name}
                     </span>
                   </div>
                 </div>
@@ -572,7 +393,9 @@ export default function LibrarySystemBackendReady() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
             {users.map((user) => {
-              const roleData = ROLE_CONFIG[user.role];
+              const roleData = ROLE_CONFIG[user.role_id];
+              if (!roleData) return null;
+              
               const Icon = roleData.icon;
               return (
                 <button
@@ -591,7 +414,7 @@ export default function LibrarySystemBackendReady() {
                       {roleData.name}
                     </span>
                   </div>
-                  <p className="font-medium text-sm text-gray-800">{user.name}</p>
+                  <p className="font-medium text-sm text-gray-800">{user.nombre}</p>
                   <p className="text-xs text-gray-600 mt-1">
                     Prioridad {roleData.priority} • {roleData.maxLoans} libros máx
                   </p>
@@ -613,39 +436,44 @@ export default function LibrarySystemBackendReady() {
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {books.map((book) => (
-                    <div key={book.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <div className="flex justify-between items-start mb-3">
-                        <div className="flex-1">
-                          <h3 className="font-bold text-gray-800">{book.title}</h3>
-                          <p className="text-gray-600 text-sm">{book.author}</p>
-                          <p className="text-xs text-gray-500">{book.category}</p>
-                          <p className="text-xs text-gray-400 mt-1">ISBN: {book.isbn}</p>
+                  {books.map((book) => {
+                    const bookLoans = loans.filter(l => l.book_id === book.id);
+                    const available = bookLoans.length === 0;
+                    
+                    return (
+                      <div key={book.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex-1">
+                            <h3 className="font-bold text-gray-800">{book.titulo}</h3>
+                            <p className="text-gray-600 text-sm">{book.autor}</p>
+                            <p className="text-xs text-gray-500">Literatura</p>
+                            <p className="text-xs text-gray-400 mt-1">ID: {book.id}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className={`text-sm font-medium ${available ? 'text-green-600' : 'text-red-600'}`}>
+                              {available ? 'Disponible' : 'Prestado'}
+                            </p>
+                            <p className="text-xs text-gray-500">1 copia total</p>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <p className={`text-sm font-medium ${book.available > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            {book.available}/{book.total}
-                          </p>
-                          <p className="text-xs text-gray-500">disponibles</p>
+                        
+                        <div className="space-y-2">
+                          <button
+                            onClick={() => handleLoanRequest(book.id)}
+                            disabled={isLoading || !currentUser}
+                            className={`w-full py-2 px-4 rounded-lg font-medium text-sm transition-colors ${
+                              available
+                                ? 'bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-400'
+                                : 'bg-orange-600 text-white hover:bg-orange-700 disabled:bg-orange-400'
+                            } disabled:cursor-not-allowed`}
+                          >
+                            {isLoading ? '⏳ Procesando...' : 
+                             available ? '📚 Solicitar Préstamo' : '📋 Hacer Reserva'}
+                          </button>
                         </div>
                       </div>
-                      
-                      <div className="space-y-2">
-                        <button
-                          onClick={() => handleLoanRequest(book.id)}
-                          disabled={isLoading || !currentUser}
-                          className={`w-full py-2 px-4 rounded-lg font-medium text-sm transition-colors ${
-                            book.available > 0
-                              ? 'bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-400'
-                              : 'bg-orange-600 text-white hover:bg-orange-700 disabled:bg-orange-400'
-                          } disabled:cursor-not-allowed`}
-                        >
-                          {isLoading ? '⏳ Procesando...' : 
-                           book.available > 0 ? '📚 Solicitar Préstamo' : '📋 Hacer Reserva'}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -666,29 +494,34 @@ export default function LibrarySystemBackendReady() {
                   <p className="text-gray-600 text-sm">No tienes préstamos activos.</p>
                 ) : (
                   <div className="space-y-3">
-                    {currentUserLoans.map((loan) => (
-                      <div key={loan.id} className="border border-blue-200 rounded-lg p-3 bg-blue-50">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h4 className="font-medium text-gray-800 text-sm">{loan.bookTitle}</h4>
-                            <p className="text-xs text-gray-600">{loan.bookAuthor}</p>
-                            <div className="flex items-center gap-1 mt-1">
-                              <Calendar className="h-3 w-3 text-gray-500" />
-                              <span className="text-xs text-gray-500">
-                                Vence: {DateUtils.formatDate(loan.dueDate)}
-                              </span>
+                    {currentUserLoans.map((loan) => {
+                      const book = books.find(b => b.id === loan.book_id);
+                      if (!book) return null;
+                      
+                      return (
+                        <div key={loan.id} className="border border-blue-200 rounded-lg p-3 bg-blue-50">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <h4 className="font-medium text-gray-800 text-sm">{book.titulo}</h4>
+                              <p className="text-xs text-gray-600">{book.autor}</p>
+                              <div className="flex items-center gap-1 mt-1">
+                                <Calendar className="h-3 w-3 text-gray-500" />
+                                <span className="text-xs text-gray-500">
+                                  Prestado: {new Date(loan.created_at).toLocaleDateString('es-ES')}
+                                </span>
+                              </div>
                             </div>
+                            <button
+                              onClick={() => handleReturnBook(loan.id)}
+                              disabled={isLoading}
+                              className="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600 disabled:opacity-50"
+                            >
+                              Devolver
+                            </button>
                           </div>
-                          <button
-                            onClick={() => handleReturnBook(loan.id)}
-                            disabled={isLoading}
-                            className="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600 disabled:opacity-50"
-                          >
-                            Devolver
-                          </button>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -708,20 +541,26 @@ export default function LibrarySystemBackendReady() {
                 ) : (
                   <div className="space-y-3">
                     {currentUserReservations.map((reservation) => {
-                      const bookReservations = reservations.filter(r => r.bookId === reservation.bookId);
-                      const position = ReservationUtils.getUserPosition(bookReservations, currentUser.id);
+                      const book = books.find(b => b.id === reservation.book_id);
+                      if (!book) return null;
+                      
+                      const bookReservations = reservations.filter(r => r.book_id === reservation.book_id);
+                      const position = ReservationUtils.getUserPosition(bookReservations, currentUser.id, roles);
+                      const roleData = ROLE_CONFIG[currentUser.role_id];
                       
                       return (
                         <div key={reservation.id} className="border border-yellow-200 rounded-lg p-3 bg-yellow-50">
-                          <h4 className="font-medium text-gray-800 text-sm">{reservation.bookTitle}</h4>
-                          <p className="text-xs text-gray-600">{reservation.bookAuthor}</p>
+                          <h4 className="font-medium text-gray-800 text-sm">{book.titulo}</h4>
+                          <p className="text-xs text-gray-600">{book.autor}</p>
                           <div className="flex items-center justify-between mt-2">
                             <span className="text-xs text-yellow-700 font-medium">
                               Posición: #{position}
                             </span>
-                            <span className={`text-xs px-2 py-1 rounded-full ${ROLE_CONFIG[currentUser.role].color}`}>
-                              {ROLE_CONFIG[currentUser.role].name}
-                            </span>
+                            {roleData && (
+                              <span className={`text-xs px-2 py-1 rounded-full ${roleData.color}`}>
+                                {roleData.name}
+                              </span>
+                            )}
                           </div>
                         </div>
                       );
@@ -751,15 +590,20 @@ export default function LibrarySystemBackendReady() {
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
                     {loans.map((loan) => {
-                      const roleData = ROLE_CONFIG[loan.user.role];
+                      const book = books.find(b => b.id === loan.book_id);
+                      const user = users.find(u => u.id === loan.user_id);
+                      const roleData = ROLE_CONFIG[user?.role_id];
+                      
+                      if (!book || !user || !roleData) return null;
+                      
                       return (
                         <div key={loan.id} className="p-3 border rounded-lg bg-green-50">
                           <div className="flex justify-between items-start">
                             <div>
-                              <p className="font-medium text-sm text-gray-800">{loan.bookTitle}</p>
-                              <p className="text-xs text-gray-600">{loan.user.name}</p>
+                              <p className="font-medium text-sm text-gray-800">{book.titulo}</p>
+                              <p className="text-xs text-gray-600">{user.nombre}</p>
                               <p className="text-xs text-gray-500">
-                                Vence: {DateUtils.formatDate(loan.dueDate)}
+                                Prestado: {new Date(loan.created_at).toLocaleDateString('es-ES')}
                               </p>
                             </div>
                             <span className={`text-xs px-2 py-1 rounded-full ${roleData.color}`}>
@@ -780,19 +624,23 @@ export default function LibrarySystemBackendReady() {
                   <p className="text-gray-600 text-sm">No hay reservas pendientes.</p>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
-                    {books.filter(book => reservations.some(r => r.bookId === book.id)).map(book => {
-                      const bookReservations = reservations.filter(r => r.bookId === book.id);
-                      const sortedReservations = ReservationUtils.sortByPriority(bookReservations);
+                    {books.filter(book => reservations.some(r => r.book_id === book.id)).map(book => {
+                      const bookReservations = reservations.filter(r => r.book_id === book.id);
+                      const sortedReservations = ReservationUtils.sortByPriority(bookReservations, roles);
                       
                       return (
                         <div key={book.id} className="border rounded-lg p-3 bg-yellow-50">
-                          <h4 className="font-medium text-sm text-gray-800 mb-2">{book.title}</h4>
+                          <h4 className="font-medium text-sm text-gray-800 mb-2">{book.titulo}</h4>
                           <div className="space-y-1">
                             {sortedReservations.map((reservation, index) => {
-                              const roleData = ROLE_CONFIG[reservation.user.role];
+                              const user = users.find(u => u.id === reservation.user_id);
+                              const roleData = ROLE_CONFIG[user?.role_id];
+                              
+                              if (!user || !roleData) return null;
+                              
                               return (
                                 <div key={reservation.id} className="flex justify-between items-center text-xs">
-                                  <span>#{index + 1} {reservation.user.name}</span>
+                                  <span>#{index + 1} {user.nombre}</span>
                                   <span className={`px-2 py-1 rounded-full ${roleData.color}`}>
                                     {roleData.name}
                                   </span>
